@@ -12,13 +12,23 @@
   const daftar = document.getElementById("daftar");
   const tugas = JSON.parse(localStorage.getItem("tugas")) || [];
 
-  function tampilkan() {
+    function tampilkan() {
     daftar.innerHTML = "";
-    for (const t of tugas) {
+    tugas.forEach(function (t, i) {
       const item = document.createElement("li");
-      item.textContent = t.nama + " - " + t.deadline;
+      item.textContent = t.nama + " - " + t.deadline + " ";
+
+      const hapus = document.createElement("button");
+      hapus.textContent = "Hapus";
+      hapus.onclick = function () {
+        tugas.splice(i, 1);
+        localStorage.setItem("tugas", JSON.stringify(tugas));
+        tampilkan();
+      };
+
+      item.appendChild(hapus);
       daftar.appendChild(item);
-    }
+    });
   }
 
   document.getElementById("tambah").onclick = function () {
@@ -28,4 +38,4 @@
   };
 
   tampilkan();
-</script>
+</script>   
