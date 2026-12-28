@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<h1>Tugas Saya</h1>
+<input id="nama" placeholder="Nama tugas">
+<input id="deadline" type="date">
+<button id="tambah">Tambah</button>
+<ul id="daftar"></ul>
+
+<script>
+  const nama = document.getElementById("nama");
+  const deadline = document.getElementById("deadline");
+  const daftar = document.getElementById("daftar");
+  const tugas = JSON.parse(localStorage.getItem("tugas")) || [];
+
+  function tampilkan() {
+    daftar.innerHTML = "";
+    for (const t of tugas) {
+      const item = document.createElement("li");
+      item.textContent = t.nama + " - " + t.deadline;
+      daftar.appendChild(item);
+    }
+  }
+
+  document.getElementById("tambah").onclick = function () {
+    tugas.push({ nama: nama.value, deadline: deadline.value });
+    localStorage.setItem("tugas", JSON.stringify(tugas));
+    tampilkan();
+  };
+
+  tampilkan();
+</script>
