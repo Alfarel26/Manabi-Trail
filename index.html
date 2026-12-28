@@ -1,135 +1,87 @@
 <!DOCTYPE html>
+<html lang="id">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manabi Trail</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 
-<!-- Bagian tugas -->
-<h1>Tugas Saya</h1>
-<input id="nama" placeholder="Nama tugas">
-<input id="deadline" type="date">
-<button id="tambah">Tambah</button>
-<ul id="daftar"></ul>
+<!-- ===== HALAMAN HARI INI ===== -->
+<section id="hal-beranda">
+  <h1>Manabi Trail</h1>
+  <div class="timer">
+    <!-- kucing: tidur saat timer mati, melek saat timer jalan -->
+    <svg id="kucing" viewBox="0 0 100 66" aria-hidden="true">
+      <path fill="#f2b8a0" d="M18 66V34L22 6l20 14h16L78 6l4 28v32z"/>
+      <g stroke="#1c1a29" stroke-width="3" fill="none" stroke-linecap="round">
+        <path class="tidur" d="M31 40q6 5 12 0M57 40q6 5 12 0"/>
+        <path d="M45 50q3 4 5 0q2 4 5 0"/>
+      </g>
+      <g class="melek" fill="#1c1a29"><circle cx="37" cy="40" r="4.5"/><circle cx="63" cy="40" r="4.5"/></g>
+      <g fill="#e88a98"><circle cx="28" cy="50" r="4"/><circle cx="72" cy="50" r="4"/></g>
+    </svg>
+    <div id="jam">00:00:00</div>
+    <div class="baris">
+      <select id="jenis" aria-label="Jenis kegiatan"><option>Belajar</option><option>Baca buku</option></select>
+      <input id="catatanSesi" class="lebar" placeholder="Belajar apa? (boleh kosong)">
+    </div>
+    <button id="timer">Mulai</button>
+  </div>
+  <p id="ringkas"></p>
+  <h2>Deadline terdekat</h2>
+  <div id="dekat"></div>
+</section>
 
-<!-- Bagian timer -->
-<h2>Timer Belajar</h2>
-<select id="jenis">
-  <option>Belajar</option>
-  <option>Baca buku</option>
-</select>
-<button id="timer">Mulai</button>
+<!-- ===== HALAMAN JEJAK ===== -->
+<section id="hal-jejak" hidden>
+  <h1>Jejak belajar</h1>
+  <div class="baris" id="mode"></div>
+  <div class="baris">
+    <button id="mundur" aria-label="Sebelumnya">‹</button>
+    <button id="sekarang">Sekarang</button>
+    <button id="maju" aria-label="Berikutnya">›</button>
+  </div>
+  <h2 id="judul"></h2>
+  <p id="total"></p>
+  <div id="isi"></div>
+</section>
 
-<!-- Bagian rekap -->
-<h2>Rekap Minggu Ini</h2>
-<ul id="rekap"></ul>
+<!-- ===== HALAMAN TUGAS ===== -->
+<section id="hal-tugas" hidden>
+  <h1>Tugas saya</h1>
+  <div class="baris">
+    <input id="nama" class="lebar" placeholder="Nama tugas">
+    <input id="deadline" type="date" aria-label="Deadline">
+    <textarea id="catatan" class="lebar" placeholder="Catatan"></textarea>
+    <button id="tambah" class="utama">Tambah tugas</button>
+  </div>
+  <div class="baris" id="filter"></div>
+  <div id="daftar"></div>
+</section>
 
-<script>
-  // ===== TUGAS =====
-  const nama = document.getElementById("nama");
-  const deadline = document.getElementById("deadline");
-  const daftar = document.getElementById("daftar");
-  // ambil tugas yang tersimpan, kalau belum ada pakai daftar kosong
-  const tugas = JSON.parse(localStorage.getItem("tugas")) || [];
+<!-- ===== HALAMAN MATERI ===== -->
+<section id="hal-materi" hidden>
+  <h1>Materi</h1>
+  <div class="baris" id="jalur"></div>
+  <div class="baris">
+    <input id="namaFolder" placeholder="Nama folder">
+    <button id="tambahFolder" class="utama">Buat folder</button>
+  </div>
+  <div id="folder"></div>
+  <p id="pesan" role="status"></p>
+  <h2 id="judulFile">File di sini</h2>
+  <input id="file" type="file" multiple>
+  <p id="infoFile"><small>File hanya tersimpan di browser perangkat ini. Simpan juga aslinya.</small></p>
+  <div id="berkas"></div>
+</section>
 
-  // gambar ulang daftar tugas di layar
-  function tampilkan() {
-    daftar.innerHTML = "";
-    tugas.forEach(function (t, i) {
-      const item = document.createElement("li");
-      item.textContent = t.nama + " - " + t.deadline + " ";
+<nav id="menu"></nav>
 
-      // hitung sisa hari: merah = lewat, oranye = 3 hari atau kurang
-      const hariIni = new Date().setHours(0, 0, 0, 0);
-      const sisa = Math.round((new Date(t.deadline + "T00:00") - hariIni) / 86400000);
-      if (sisa < 0) {
-        item.style.color = "red";
-      } else if (sisa <= 3) {
-        item.style.color = "orange";
-      }
+<div id="lihat" hidden>
+  <div class="baris"><button id="tutup" class="utama">‹ Kembali</button></div>
+  <div id="isiLihat"></div>
+</div>
 
-      // tombol hapus
-      const hapus = document.createElement("button");
-      hapus.textContent = "Hapus";
-      hapus.onclick = function () {
-        tugas.splice(i, 1);
-        localStorage.setItem("tugas", JSON.stringify(tugas));
-        tampilkan();
-      };
-
-      item.appendChild(hapus);
-      daftar.appendChild(item);
-    });
-  }
-
-  // tombol tambah: masukkan tugas, simpan, gambar ulang
-  document.getElementById("tambah").onclick = function () {
-    tugas.push({ nama: nama.value, deadline: deadline.value });
-    localStorage.setItem("tugas", JSON.stringify(tugas));
-    tampilkan();
-  };
-
-  // ===== TIMER =====
-  const tombol = document.getElementById("timer");
-  const sesi = JSON.parse(localStorage.getItem("sesi")) || [];
-  let mulai = Number(localStorage.getItem("mulai")); // 0 = timer mati
-
-  tombol.onclick = function () {
-    if (!mulai) {
-      // mulai: catat jam sekarang
-      mulai = Date.now();
-      localStorage.setItem("mulai", mulai);
-    } else {
-      // stop: hitung lamanya lalu simpan
-      sesi.push({
-        tanggal: new Date().toDateString(),
-        jenis: document.getElementById("jenis").value,
-        detik: Math.round((Date.now() - mulai) / 1000)
-      });
-      localStorage.setItem("sesi", JSON.stringify(sesi));
-      mulai = 0;
-      localStorage.removeItem("mulai");
-    }
-    tampilkanRekap();
-  };
-
-  // ===== REKAP SENIN - MINGGU =====
-  // ubah detik jadi tulisan jam dan menit
-  function format(detik) {
-    return Math.floor(detik / 3600) + " jam " + Math.floor((detik % 3600) / 60) + " menit";
-  }
-
-  function tampilkanRekap() {
-    tombol.textContent = mulai ? "Stop" : "Mulai";
-
-    const rekap = document.getElementById("rekap");
-    rekap.innerHTML = "";
-
-    // cari tanggal hari Senin minggu ini
-    const senin = new Date();
-    senin.setDate(senin.getDate() - ((senin.getDay() + 6) % 7));
-
-    const hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
-    let totalMinggu = 0;
-
-    hari.forEach(function (namaHari, i) {
-      const tanggal = new Date(senin);
-      tanggal.setDate(senin.getDate() + i);
-
-      // jumlahkan semua sesi di tanggal itu
-      let total = 0;
-      for (const s of sesi) {
-        if (s.tanggal === tanggal.toDateString()) total += s.detik;
-      }
-      totalMinggu += total;
-
-      const item = document.createElement("li");
-      item.textContent = namaHari + ": " + format(total);
-      rekap.appendChild(item);
-    });
-
-    const akhir = document.createElement("li");
-    akhir.textContent = "TOTAL: " + format(totalMinggu);
-    rekap.appendChild(akhir);
-  }
-
-  tampilkan();
-  tampilkanRekap();
-</script>
+<script src="script.js"></script>
+</html>

@@ -1,0 +1,68 @@
+/* ===== WARNA: tema belajar malam ===== */
+:root { color-scheme:dark; --latar:#1c1a29; --kartu:#28253a; --teks:#e6e1f0; --garis:#423d5c;
+        --lavender:#b7a6e8; --persik:#f2b8a0; --kuning:#f5d98b; }
+* { box-sizing:border-box; }
+body { margin:0 auto; max-width:520px; padding:20px 16px 100px; color:var(--teks); line-height:1.5;
+       font-family:Nunito,system-ui,sans-serif; background-color:var(--latar);
+       /* bintang-bintang kecil */
+       background-image:radial-gradient(#f5d98b66 1px,transparent 1.6px),radial-gradient(#b7a6e855 1px,transparent 1.6px);
+       background-size:97px 113px,61px 79px; }
+h1,h2,#jam,button { font-family:Fredoka,Nunito,sans-serif; font-weight:600; }
+h1 { font-size:2rem; color:var(--lavender); margin:0 0 16px; }
+h1::after { content:" ✦"; color:var(--kuning); }
+h2 { font-size:1.15rem; margin:28px 0 8px; color:var(--persik); }
+input,select,textarea,button { font-size:1rem; color:var(--teks); padding:9px 14px; max-width:100%;
+       border:2px solid var(--garis); border-radius:14px; background:var(--kartu); }
+input,select,textarea { font-family:inherit; }
+button { cursor:pointer; }
+button:active { transform:translateY(2px); }
+:focus-visible { outline:3px solid var(--kuning); }
+.utama,.aktif { background:var(--lavender); border-color:var(--lavender); color:#1c1a29; }
+.baris { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+.lebar { flex:1 1 100%; }
+[hidden] { display:none !important; }
+
+nav { position:fixed; bottom:10px; left:10px; right:10px; max-width:500px; margin:auto; display:flex; gap:6px;
+      padding:8px; background:var(--kartu); border:2px solid var(--garis); border-radius:24px; }
+nav button { flex:1; border-color:transparent; padding:8px 4px; }
+
+/* ===== TIMER + KUCING ===== */
+.timer { background:var(--kartu); border:2px dashed var(--lavender); border-radius:28px; padding:16px;
+         margin-top:64px; text-align:center; position:relative; }
+.timer .baris { justify-content:center; }
+#kucing { position:absolute; width:96px; top:-62px; right:18px; }
+#kucing .melek, body.jalan #kucing .tidur { display:none; }
+body.jalan #kucing .melek { display:inline; }
+#jam { font-size:3.2rem; color:var(--kuning); font-variant-numeric:tabular-nums; }
+#timer { background:var(--persik); border-color:var(--persik); color:#1c1a29; min-width:130px; }
+
+/* ===== KARTU seperti catatan yang ditempel selotip ===== */
+.kartu { position:relative; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--kartu);
+         border:2px solid var(--garis); border-radius:16px; padding:16px 12px 12px; margin-top:16px; }
+.kartu::before { content:""; position:absolute; top:-8px; left:20px; width:54px; height:15px;
+         background:#b7a6e866; transform:rotate(-3deg); }
+.kartu span { flex:1 1 140px; overflow-wrap:anywhere; white-space:pre-line; }
+.lewat { border-color:#e88a98; }
+.lewat::before { background:#e88a9899; }
+.dekat { border-color:#f5d98b88; }
+.dekat::before { background:#f5d98b77; }
+.selesai span { text-decoration:line-through; opacity:.6; }
+
+/* ===== JEJAK: hari yang ada belajarnya dapat cap kaki ===== */
+.jalur { position:relative; display:flex; justify-content:space-between; padding:10px 0 10px 40px; cursor:pointer; }
+.jalur::before { content:""; position:absolute; left:12px; top:0; bottom:0; border-left:3px dotted var(--garis); }
+.jalur::after { content:"○"; position:absolute; left:4px; top:10px; width:20px; text-align:center;
+         background:var(--latar); color:var(--lavender); }
+.jalur.isi::after { content:"🐾"; }
+.kalender { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+.kalender button { padding:10px 0; }
+.kalender .t1 { background:#4a4270; }
+.kalender .t2 { background:#7d6cb5; color:#fff; }
+.kalender .t3 { background:var(--kuning); color:#1c1a29; }
+
+/* penampil file */
+#lihat { position:fixed; inset:0; z-index:5; background:var(--latar); padding:12px; display:flex; flex-direction:column; gap:8px; }
+#isiLihat { flex:1; overflow:auto; }
+#isiLihat img, #isiLihat video, #isiLihat audio { max-width:100%; }
+#isiLihat iframe { width:100%; height:100%; border:0; }
+#isiLihat pre { white-space:pre-wrap; }
