@@ -1,31 +1,51 @@
 <!DOCTYPE html>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Bagian tugas -->
 <h1>Tugas Saya</h1>
 <input id="nama" placeholder="Nama tugas">
 <input id="deadline" type="date">
 <button id="tambah">Tambah</button>
 <ul id="daftar"></ul>
 
+<!-- Bagian timer -->
+<h2>Timer Belajar</h2>
+<select id="jenis">
+  <option>Belajar</option>
+  <option>Baca buku</option>
+</select>
+<button id="timer">Mulai</button>
+
+<!-- Bagian rekap -->
+<h2>Rekap Minggu Ini</h2>
+<ul id="rekap"></ul>
+
 <script>
+  // ===== TUGAS =====
   const nama = document.getElementById("nama");
   const deadline = document.getElementById("deadline");
   const daftar = document.getElementById("daftar");
+  // ambil tugas yang tersimpan, kalau belum ada pakai daftar kosong
   const tugas = JSON.parse(localStorage.getItem("tugas")) || [];
 
-    function tampilkan() {
+  // gambar ulang daftar tugas di layar
+  function tampilkan() {
     daftar.innerHTML = "";
     tugas.forEach(function (t, i) {
       const item = document.createElement("li");
       item.textContent = t.nama + " - " + t.deadline + " ";
-            const hariIni = new Date().setHours(0, 0, 0, 0);
-      const sisa = Math.round((new Date(t.deadline + "T00:00") - hariIni) / 86400000);
 
+      // hitung sisa hari: merah = lewat, oranye = 3 hari atau kurang
+      const hariIni = new Date().setHours(0, 0, 0, 0);
+      const sisa = Math.round((new Date(t.deadline + "T00:00") - hariIni) / 86400000);
       if (sisa < 0) {
         item.style.color = "red";
       } else if (sisa <= 3) {
         item.style.color = "orange";
       }
 
+      // tombol hapus
       const hapus = document.createElement("button");
       hapus.textContent = "Hapus";
       hapus.onclick = function () {
@@ -39,11 +59,77 @@
     });
   }
 
+  // tombol tambah: masukkan tugas, simpan, gambar ulang
   document.getElementById("tambah").onclick = function () {
     tugas.push({ nama: nama.value, deadline: deadline.value });
     localStorage.setItem("tugas", JSON.stringify(tugas));
     tampilkan();
   };
 
+  // ===== TIMER =====
+  const tombol = document.getElementById("timer");
+  const sesi = JSON.parse(localStorage.getItem("sesi")) || [];
+  let mulai = Number(localStorage.getItem("mulai")); // 0 = timer mati
+
+  tombol.onclick = function () {
+    if (!mulai) {
+      // mulai: catat jam sekarang
+      mulai = Date.now();
+      localStorage.setItem("mulai", mulai);
+    } else {
+      // stop: hitung lamanya lalu simpan
+      sesi.push({
+        tanggal: new Date().toDateString(),
+        jenis: document.getElementById("jenis").value,
+        detik: Math.round((Date.now() - mulai) / 1000)
+      });
+      localStorage.setItem("sesi", JSON.stringify(sesi));
+      mulai = 0;
+      localStorage.removeItem("mulai");
+    }
+    tampilkanRekap();
+  };
+
+  // ===== REKAP SENIN - MINGGU =====
+  // ubah detik jadi tulisan jam dan menit
+  function format(detik) {
+    return Math.floor(detik / 3600) + " jam " + Math.floor((detik % 3600) / 60) + " menit";
+  }
+
+  function tampilkanRekap() {
+    tombol.textContent = mulai ? "Stop" : "Mulai";
+
+    const rekap = document.getElementById("rekap");
+    rekap.innerHTML = "";
+
+    // cari tanggal hari Senin minggu ini
+    const senin = new Date();
+    senin.setDate(senin.getDate() - ((senin.getDay() + 6) % 7));
+
+    const hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+    let totalMinggu = 0;
+
+    hari.forEach(function (namaHari, i) {
+      const tanggal = new Date(senin);
+      tanggal.setDate(senin.getDate() + i);
+
+      // jumlahkan semua sesi di tanggal itu
+      let total = 0;
+      for (const s of sesi) {
+        if (s.tanggal === tanggal.toDateString()) total += s.detik;
+      }
+      totalMinggu += total;
+
+      const item = document.createElement("li");
+      item.textContent = namaHari + ": " + format(total);
+      rekap.appendChild(item);
+    });
+
+    const akhir = document.createElement("li");
+    akhir.textContent = "TOTAL: " + format(totalMinggu);
+    rekap.appendChild(akhir);
+  }
+
   tampilkan();
-</script>   
+  tampilkanRekap();
+</script>
