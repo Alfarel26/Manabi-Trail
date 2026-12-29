@@ -175,8 +175,13 @@ function kartuTugas(t) {
   const k = el("div", "", kelas);
   k.appendChild(el("span", t.nama + "\n" + info + (t.catatan ? "\n" + t.catatan : "")));
   k.append(
-    tombol(t.selesai ? "Batal" : "Selesai", function () { t.selesai = !t.selesai; simpanTugas(); }),
+    tombol(t.selesai ? "Batal" : "Selesai", function () {
+      if (user) return kirim(sb.from("tugas").update({ selesai: !t.selesai }).eq("id", t.id));
+      t.selesai = !t.selesai;
+      simpanTugas();
+    }),
     tombol("Hapus", function () {
+      if (user) return kirim(sb.from("tugas").delete().eq("id", t.id));
       tugas.splice(tugas.indexOf(t), 1);
       simpanTugas();
     }));
@@ -201,12 +206,105 @@ function tampilkanTugas() {
   if (!dekat.length) $("dekat").appendChild(el("p", "Tidak ada deadline yang menunggu."));
 }
 
-$("tambah").onclick = function () {
+$("tambah").onclick = async function () {
   if (!$("nama").value.trim()) return;
-  tugas.push({ nama: $("nama").value, deadline: $("deadline").value, catatan: $("catatan").value });
+  const baru = { nama: $("nama").value, deadline: $("deadline").value, catatan: $("catatan").value };
+  if (user) {
+    const berhasil = await kirim(sb.from("tugas").insert({ ...baru, deadline: baru.deadline || null }));
+    if (!berhasil) return; // isian tidak dikosongkan supaya bisa dicoba lagi
+  } else {
+    tugas.push(baru);
+    simpanTugas();
+  }
   $("nama").value = $("deadline").value = $("catatan").value = "";
-  simpanTugas();
 };
+
+// ===== AKUN & SINKRON (Supabase) =====
+// kunci publishable aman ditaruh di web, data dijaga RLS
+const sb = window.supabase && window.supabase.createClient(
+  "https://cylbrtcsvvtohvszfpox.supabase.co",
+  "sb_publishable_rT7T4zvMcZEaEJPzm8GD1Q_BDrkzkym");
+let user = null;
+
+function pesanAkun(teks) { $("pesanAkun").textContent = teks; }
+function isiTugas(daftar) {
+  tugas.splice(0, tugas.length, ...daftar);
+  segarkan();
+}
+function tugasLokal() { return JSON.parse(localStorage.getItem("tugas")) || []; }
+
+async function muat() {
+  const { data, error } = await sb.from("tugas").select("*").order("id");
+  if (error) return pesanAkun("Gagal mengambil tugas: " + error.message);
+  if (user) isiTugas(data);
+}
+
+// jalankan perubahan, lalu ambil ulang datanya
+async function kirim(perintah) {
+  const { error } = await perintah;
+  if (error) { pesanAkun("Gagal menyimpan: " + error.message); return false; }
+  pesanAkun("");
+  await muat();
+  return true;
+}
+
+// tugas yang dibuat sebelum login dipindahkan ke akun
+async function pindahkan() {
+  const lama = tugasLokal();
+  if (!lama.length) return;
+  const { error } = await sb.from("tugas").insert(lama.map(function (t) {
+    return { nama: t.nama, deadline: t.deadline || null, catatan: t.catatan, selesai: !!t.selesai };
+  }));
+  if (!error) localStorage.removeItem("tugas");
+}
+
+async function gantiAkun(baru) {
+  if ((baru && baru.id) === (user && user.id)) return;
+  user = baru;
+  $("akunAktif").hidden = !user;
+  $("siapa").textContent = user ? "Masuk sebagai " + user.email : "";
+  pesanAkun("");
+  if (!user) return isiTugas(tugasLokal());
+  isiTugas([]);
+  await pindahkan();
+  await muat();
+}
+
+// halaman login menutupi aplikasi selama belum masuk
+function kunci(terkunci) {
+  document.body.classList.toggle("terkunci", terkunci);
+  $("gerbang").hidden = !terkunci;
+}
+
+if (sb) {
+  document.body.classList.add("terkunci"); // tunggu cek akun dulu
+  sb.auth.onAuthStateChange(function (kejadian, sesiLogin) {
+    setTimeout(function () {
+      kunci(!sesiLogin);
+      gantiAkun(sesiLogin ? sesiLogin.user : null);
+    });
+  });
+  // buka lagi aplikasinya = ambil data terbaru
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && user) muat();
+  });
+} else {
+  pesanAkun("Sedang offline, login belum tersedia.");
+}
+
+function isian() { return { email: $("email").value.trim(), password: $("sandi").value }; }
+$("masuk").onclick = async function () {
+  if (!sb) return;
+  const { error } = await sb.auth.signInWithPassword(isian());
+  pesanAkun(error ? "Gagal masuk: " + error.message : "");
+  if (!error) $("sandi").value = "";
+};
+$("daftarAkun").onclick = async function () {
+  if (!sb) return;
+  const { error } = await sb.auth.signUp({ ...isian(), options: { emailRedirectTo: location.origin + location.pathname } });
+  pesanAkun(error ? "Gagal daftar: " + error.message : "Cek email untuk konfirmasi, lalu klik Masuk.");
+};
+$("keluar").onclick = function () { sb.auth.signOut(); };
 
 // ===== MATERI: folder di dalam folder =====
 // tiap folder: { id, nama, induk }. induk 0 = paling luar

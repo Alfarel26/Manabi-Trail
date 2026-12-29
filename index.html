@@ -9,6 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 
+<!-- ===== HALAMAN LOGIN ===== -->
+<div id="gerbang" hidden>
+  <img src="icon.svg" alt="" width="120" height="120">
+  <h1>Manabi Trail</h1>
+  <p>Masuk dulu supaya tugasmu ikut di perangkat mana pun.</p>
+  <div class="baris">
+    <input id="email" type="email" class="lebar" placeholder="Email" autocomplete="email">
+    <input id="sandi" type="password" class="lebar" placeholder="Password aplikasi (min. 6)" autocomplete="current-password">
+    <button id="masuk" class="utama lebar">Masuk</button>
+    <button id="daftarAkun" class="lebar">Belum punya akun? Daftar</button>
+  </div>
+  <p id="pesanAkun" role="status"></p>
+</div>
+
 <!-- ===== HALAMAN HARI INI ===== -->
 <section id="hal-beranda">
   <h1>Manabi Trail</h1>
@@ -33,6 +47,10 @@
   <p id="ringkas"></p>
   <h2>Deadline terdekat</h2>
   <div id="dekat"></div>
+  <div id="akunAktif" hidden>
+    <p><small id="siapa"></small></p>
+    <button id="keluar">Keluar</button>
+  </div>
 </section>
 
 <!-- ===== HALAMAN JEJAK ===== -->
@@ -85,5 +103,6 @@
   <div id="isiLihat"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="script.js"></script>
 </html>
